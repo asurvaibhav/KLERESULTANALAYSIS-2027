@@ -1,0 +1,6 @@
+{
+  "name": "KLE College Belagavi — Result Analysis System",
+  "description": "Academic result entry, review, approval, and multi-dimensional result analysis platform for KLE College, Belagavi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

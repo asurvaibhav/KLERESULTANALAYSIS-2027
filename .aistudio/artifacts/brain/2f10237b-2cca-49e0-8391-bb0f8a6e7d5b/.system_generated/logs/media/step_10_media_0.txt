@@ -1,0 +1,304 @@
+# ROLE
+You are a senior full-stack engineer and UI designer. Build the FRONTEND of the "College Result Analysis System" for KLE College, Belagavi. Also create the complete BACKEND and MYSQL DATABASE scaffolding so the backend can be connected later without rewriting the frontend. Follow every instruction below exactly. Do not skip sections, do not invent features outside this scope, and do not leave placeholders such as "TODO" or "lorem ipsum" in the UI.
+
+# 1. PROJECT SCOPE
+
+## Build now (fully working UI)
+- A complete, clickable, polished frontend with all screens in Section 6, running on realistic mock data.
+- A role switcher (demo mode) to preview every role's experience.
+
+## Scaffold now (structure, not yet connected)
+- /server: Node.js + Express + TypeScript REST API skeleton (routes, controllers, services, middleware, validators) with the MySQL connection configured.
+- /database: MySQL 8 schema, seed data and migration folder.
+- docker-compose.yml with MySQL 8 and the API.
+- .env.example files.
+- Frontend API layer with a switch: VITE_USE_MOCK=true uses mock data; false calls the real REST API. UI code must NEVER import mock data directly. It must always go through the service layer.
+
+## Out of scope
+Fee management, attendance, timetable, LMS, student or parent login, ERP/university-portal integration.
+
+# 2. TECH STACK
+- Frontend: React 18 + TypeScript + Vite, React Router v6, Tailwind CSS (theme extended with the tokens in Section 4), Recharts for charts, lucide-react for icons, React Hook Form + Zod for forms and validation, TanStack Query for data fetching, Zustand for auth/session and filter state, SheetJS (xlsx) for Excel parsing and template download, jsPDF + jspdf-autotable for PDF export.
+- Backend: Node.js 20, Express, TypeScript, mysql2 (promise pool), Zod validation, JWT auth (access + refresh), bcrypt, multer for uploads, nodemailer for onboarding emails (stubbed), pino logging.
+- Database: MySQL 8 (InnoDB, utf8mb4, utf8mb4_unicode_ci). Do NOT use PostgreSQL, SQLite or Firebase.
+
+# 3. DESIGN REFERENCE (from the attached image)
+Reproduce the look and layout of the attached dashboard image:
+- Left side: a narrow SATURATED ORANGE icon rail (full height, rounded top-left and bottom-left corners) holding the college emblem at the top and vertical icon buttons (home, document, search, user, group, settings). The active icon sits on a white circular/rounded highlight.
+- Next to it: a WHITE secondary navigation panel with the college logo and name at the top, a bold "Dashboard" title, a list of menu items (icon + label) and an orange primary action button at the bottom of the panel.
+- Main area: very light grey (#F4F4F5) canvas with a white top header (search pill on the right, overlapping circular avatars, notification bell) and a bold page title.
+- Content = grid of WHITE cards with large radius (16–20px), soft shadows, generous padding and clear hierarchy: small grey label, big bold number, tiny grey caption.
+- Right column of the dashboard has stacked list cards (avatar + name + right-aligned value).
+- Bar chart uses amber/orange bars with lighter cream bars alongside; small coloured dots as legend (green, orange).
+- Page background behind the app shell (login and empty states) uses a soft cream-to-yellow gradient with a faint line-art mandala watermark in the top-right (inline SVG, low opacity).
+- Overall feel: warm, clean, premium, minimal, Indian-institutional. No dark mode. No purple or blue gradients.
+
+NOTE: Text in the reference image is blurred and unreadable. Use only its LAYOUT and STYLE. All labels and content must come from this prompt.
+
+# 4. DESIGN SYSTEM (strict)
+
+## 4.1 Colour tokens (add to tailwind.config and CSS variables)
+- primary-500: #F59A33 (main orange, sidebar rail, primary buttons)
+- primary-600: #E8851C (hover/pressed)
+- primary-700: #C96E10 (text on light-orange backgrounds)
+- primary-100: #FEEBD0 (soft fills, active nav background)
+- primary-50:  #FFF7EA
+- cream-100: #FFF3D6, cream-200: #FBE3A6, cream-300: #F8D678 (page gradient, chart secondary bars)
+- ink-900: #1A1A1A (headings), ink-700: #3D3D3D (body), ink-500: #6B6B6B (labels), ink-300: #B5B5B5 (placeholders), border: #ECECEC
+- surface: #FFFFFF, canvas: #F4F4F5
+- success: #2E9E5B (Approved / Pass), warning: #F2A100 (Submitted / Pending), danger: #D64545 (Failed / Returned), info: #3B82C4 (Reopened; use sparingly)
+- Status chips must use light tinted backgrounds with darker text of the same hue.
+- Chart series colours in order: #F59A33, #FBD38D, #E8851C, #2E9E5B, #D64545, #8A8A8A.
+
+## 4.2 Typography: HELVETICA ONLY
+- font-family (global, including inputs, buttons, tables, charts and PDF headers): "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif.
+- Set this in index.css and in tailwind fontFamily.sans AND fontFamily.display. Do NOT import Google Fonts or any other family.
+- Allowed weights only: Regular 400, Bold 700, ExtraBold 800.
+  - 400: body text, table cells, helper text, inputs.
+  - 700: card titles, nav labels, table headers, buttons, form labels.
+  - 800: page titles, big KPI numbers, section headings, login heading.
+- Type scale: Page title 28/34 ExtraBold; Section title 20/28 Bold; Card label 13/18 Regular uppercase letter-spacing 0.04em in ink-500; KPI number 36/40 ExtraBold; Body 14/22 Regular; Caption 12/16 Regular.
+- Use tabular-nums for all numbers in tables and KPI cards.
+
+## 4.3 Shape, spacing, elevation
+- Radius: cards 18px, buttons 12px, inputs 12px, chips 999px, modals 20px.
+- Shadow card: 0 4px 20px rgba(30,20,0,0.06). Shadow hover: 0 8px 28px rgba(30,20,0,0.10).
+- Spacing on an 8px grid. Page padding 24px (desktop), 16px (mobile).
+- Focus ring: 2px primary-500 with 2px offset on every interactive element (keyboard accessible).
+
+## 4.4 Reusable components (build once in /src/components/ui)
+Button (primary, secondary, ghost, danger; sizes; loading state), IconButton, Input, Select, MultiSelect, DatePicker, FileDropzone, Checkbox, Switch, Tabs, Modal, ConfirmDialog, Drawer, Card, StatCard, StatusChip, Badge, Avatar, AvatarGroup, DataTable (sorting, pagination, column visibility, sticky header, row actions), FilterBar (cascading), EmptyState, ErrorState, Skeleton loaders, Toast, Stepper (3-step), Breadcrumbs, PageHeader, ChartCard, PermissionGate (hides UI by permission).
+
+# 5. APP SHELL AND NAVIGATION
+- Layout = orange icon rail (72px) + white nav panel (260px, collapsible to hidden on tablet/mobile) + main area with sticky top header.
+- Top header: search pill, "Academic Year 2026–27 (Current)" chip, historical-year selector (switches the app to READ-ONLY mode with a visible banner "Viewing 2025–26 — read-only"), notifications bell with dropdown, avatar group + profile menu showing name and active role(s), and a demo-only Role Switcher.
+- Menu items are filtered by role and permission (see Section 7). Never show a button the user lacks permission for.
+- Breadcrumbs on every inner page. Preserve selected filters when moving from a chart to its detail page (store filters in Zustand and URL query params).
+- Responsive: desktop first, fully usable on tablet; on mobile the nav panel becomes a drawer and tables scroll horizontally inside their own container.
+
+# 6. SCREENS TO BUILD (all 14, route + content)
+
+01. /login: Sign-in / Account Activation
+- Split layout: left cream-gradient panel with mandala watermark, KLE emblem and tagline; right white card with email/username, password (show/hide), "Forgot password?", Sign in button.
+- Sub-views: Forgot password (email → success message), Account Activation (/activate/:token: set new password with strength meter and rules), error states (invalid credentials, locked, inactive).
+
+02. /dashboard: Role-aware Dashboard (follows the reference image)
+- Header greeting with role context and current academic year.
+- Filter strip (cascading): Academic Year → UG/PG → Course → Semester → Division → Subject → Exam Type. Filters shown only as the role's scope allows.
+- KPI row: Total Students, Appeared, Passed, Failed, Pass %, Average Marks.
+- Primary visuals: Pass/Fail donut; Subject-wise pass % bar chart; Exam-wise comparison.
+- Secondary visuals: Division comparison, Semester trend line, Top Performers list (right column, avatar + name + score), Backlog distribution.
+- "My workload / pending marks submissions" card for Faculty/Subject In-charge; "Pending approvals" card for Admin/Coordinator.
+- Recent activity card. Export buttons (PDF, Excel, Print).
+- Pass % = Passed ÷ Appeared × 100; show "N/A" if Appeared = 0. NEVER treat missing marks as zero.
+
+03. /masters: Master Data (tabs)
+- College Profile, Programme Levels (UG/PG), Courses (BCA, MCA, BBA, MBA), Semesters, Divisions, Subjects (with special/elective flag, credits), Exam Types (Monthly IA, End Semester). Each tab = DataTable + create/edit modal + activate/deactivate with confirmation.
+
+04. /users: User and Faculty Management
+- User list with role chips, status (Invited, Active, Inactive), last login. Create-user drawer: profile, multiple role assignment, data scope (course, semester, division, subject/offering), validity dates. Actions: resend invite, deactivate, edit scope. Faculty profile section (employee code, designation, department).
+- Show "Onboarding email sent" toast and a NotificationLog panel.
+
+05. /academic-year: Academic Year Setup
+- Current year card; "Create current academic year" allowed ONLY for the current year (UI blocks future years with an explanatory message); only one current year per college. Past years listed read-only. Offerings builder: course → semester → division → subject, with duplicate-offering prevention.
+
+06. /allocations: Faculty / Subject Allocation
+- Select faculty, select offering, choose responsibility (Faculty / Subject In-charge), validity dates, primary toggle. Grid view of allocations with filters and conflict warnings.
+
+07. /students: Student Register
+- Filters: year, course, semester, division. Student grid, Add Student modal, edit, promote-to-next-semester wizard (preserves history).
+- Excel import 3-stage Stepper: (1) choose file + download template, (2) validation preview with counts (total/valid/rejected) and row-level errors table (row, field, value, message) + "Download error report", (3) confirm import in a ConfirmDialog.
+- Rules: admission number required and unique; name required; duplicates rejected.
+
+08. /exams: Exam Setup
+- Create exam instance (type, name, sequence, start/end dates, status). Per-subject Assessment Config grid: max marks (>0), passing marks (0..max), weightage, allow decimals, absent handling.
+
+09. /marks-entry: Marks Entry
+- Select assigned offering + exam → editable student grid (roll no, admission no, name, marks, attendance status Present/Absent/Withheld/Exempt, result status auto-computed).
+- Inline validation (0..max, required, decimal rule), unsaved-changes guard, Save Draft, Excel import (3-stage), Submit (ConfirmDialog). After submit the grid is locked.
+- Status chips: Draft, Submitted, Approved, Returned, Reopened.
+
+10. /review-queue: Marks Review Queue
+- List of submitted batches (offering, exam, faculty, totals, exceptions count). Detail drawer shows marks, stats and exceptions. Actions: Approve, Return with comments (required), Reopen approved batch with mandatory reason (ConfirmDialog). Every action shows an audit confirmation toast.
+
+11. /results: Result Dashboard (deep analysis)
+- Tabs: Subject-wise, Exam-wise, Semester-wise, Division-wise, Course-wise, Top Performers, Failed/Backlog, IA vs End Semester, Year-on-Year. Each tab has: filter strip, KPI row, chart, summary table with drill-down to student/subject.
+- Measures: Appeared, Passed, Failed, Pass %, Average, Highest, Lowest. Empty or incomplete data shows "Data not available", never zero.
+
+12. /reports: Student and Faculty Reports
+- Student-wise report: marks per subject and exam, performance trend line across exams/semesters, backlog list. Faculty-wise report: assigned-subject performance and data-entry completion. Access-controlled by scope.
+
+13. /export: Export and Print
+- Report picker + the same filters as the on-screen report + format (PDF, Excel, Print). Preview panel. Export respects current filters and permission scope. Add a printer-friendly CSS (@media print) that hides the navigation.
+
+14. /audit: Activity / Audit Log
+- Search by user, action, entity, date range. Table: timestamp, actor, action, entity, record. Row detail drawer shows before/after JSON diff. Restricted to Admin/Super Admin.
+
+Additional: 403 Forbidden page, 404 page, global error boundary.
+
+# 7. ROLES, PERMISSIONS AND DATA SCOPE
+Roles: SUPER_ADMIN, COLLEGE_ADMIN, ACADEMIC_COORDINATOR, SUBJECT_INCHARGE, FACULTY. One user can hold multiple roles (combine permissions, never exceed assigned scope).
+
+Permission codes follow MODULE_ACTION (view, create, edit, delete, import, export, submit, approve, reopen), e.g. MARKS_VIEW, MARKS_EDIT, MARKS_SUBMIT, MARKS_APPROVE, REPORT_EXPORT, STUDENT_IMPORT.
+
+Role to landing page and menu:
+- Super Admin: platform overview; menus = College Admin accounts, institution configuration, platform audit.
+- College Admin: college-wide dashboard; menus = Masters, Users, Academic Year, Allocations, Students, Exams, Review Queue, Results, Reports, Export, Audit.
+- Academic Coordinator: assigned programme/course overview; menus = Academic Year, Allocations, Students, Exams, Results, Reports.
+- Subject In-charge: assigned subject performance; menus = Offerings, Marks Review (if granted), Results, Reports.
+- Faculty: my assigned subjects and pending tasks; menus = Students, Marks Entry, My Reports.
+
+Data scope is separate from role: Faculty sees ONLY assigned offerings (year + course + semester + division + subject). Implement a usePermission() hook, a <PermissionGate permission="MARKS_APPROVE"> component, a scope filter in the service layer (deny by default) and route guards. Mock the auth user with roles, permissions and scope arrays.
+
+# 8. MOCK DATA (src/mocks)
+- College: KLE College, Belagavi. Academic years 2024–25, 2025–26, 2026–27 (current = 2026–27).
+- Courses: BCA (UG, 6 sem) and MCA (PG, 4 sem), plus BBA and MBA in masters. At least 2 semesters × 2 divisions (A, B) for BCA and MCA in the current year.
+- At least 12 subjects including one special/elective subject.
+- 8 users covering all roles, including one Faculty + Academic Coordinator combo.
+- 120+ students with unique admission numbers; realistic Indian names (Karnataka-region mix).
+- IA 1, IA 2, IA 3 and End Semester marks with some Absent, Withheld and Failed cases; some submissions in each status (Draft, Submitted, Approved, Returned, Reopened).
+- Audit log with 30+ entries. Notifications with 6+ items.
+- Mock service functions must simulate latency (300–600 ms) and occasional errors so loading and error states are testable.
+
+# 9. FRONTEND FOLDER STRUCTURE (create exactly this)
+
+````text
+college-result-analysis/
+├── client/
+│   ├── public/ (favicon, emblem.svg, mandala.svg)
+│   ├── src/
+│   │   ├── app/ (router.tsx, providers.tsx, guards/)
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── ui/ (Section 4.4)
+│   │   │   ├── layout/ (IconRail, NavPanel, Header, AppShell, PageHeader)
+│   │   │   └── charts/ (PassFailDonut, SubjectBar, TrendLine, DivisionCompare, ...)
+│   │   ├── features/
+│   │   │   ├── auth/  dashboard/  masters/  users/  academic-year/
+│   │   │   ├── allocations/  students/  exams/  marks/  review/
+│   │   │   ├── results/  reports/  export/  audit/
+│   │   │   (each feature: pages/, components/, hooks/, schemas/, types.ts)
+│   │   ├── services/
+│   │   │   ├── api/ (httpClient.ts with axios, interceptors, token refresh)
+│   │   │   ├── mock/ (mock adapters + data)
+│   │   │   └── index.ts (exports real or mock service based on VITE_USE_MOCK)
+│   │   ├── store/ (authStore, filterStore, uiStore)
+│   │   ├── hooks/  lib/ (excel.ts, pdf.ts, calc.ts, permissions.ts, format.ts)
+│   │   ├── styles/ (index.css with tokens, print.css)
+│   │   ├── types/
+│   │   └── main.tsx
+│   ├── .env.example (VITE_USE_MOCK=true, VITE_API_BASE_URL=http://localhost:4000/api/v1)
+│   ├── tailwind.config.ts  vite.config.ts  tsconfig.json  package.json
+├── server/
+│   ├── src/
+│   │   ├── config/ (env.ts, db.ts mysql2 pool)
+│   │   ├── middleware/ (auth.ts, rbac.ts, scope.ts, validate.ts, error.ts, audit.ts)
+│   │   ├── modules/ (auth, users, masters, academicYear, allocations, students, exams, marks, review, results, reports, audit)
+│   │   │   (each: routes.ts, controller.ts, service.ts, repository.ts, schema.ts)
+│   │   ├── utils/ (email.ts, excel.ts, logger.ts)
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── .env.example  package.json  tsconfig.json  Dockerfile
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   ├── migrations/ (001_init.sql)
+│   └── README.md
+├── docker-compose.yml
+└── README.md (setup, scripts, how to switch mock to real API)
+````
+
+# 10. BACKEND SCAFFOLD REQUIREMENTS
+- Base path /api/v1. JSON responses in one envelope: { success, data, error: { code, message, fields? }, meta? }.
+- Provide route files, Zod schemas and controllers that return 501 "Not implemented" where logic is not yet written, EXCEPT health check, auth login (against DB) and the middleware chain, which must be implemented.
+- Middleware chain: authenticate (JWT) → authorize(permission) → scope check (deny by default) → validate → controller. Authorization is enforced server-side on every read, write and export. Hiding menus is not security.
+- Passwords hashed with bcrypt. Onboarding tokens are single-use, expiring and stored hashed. Never store plaintext passwords or tokens.
+- Audit middleware writes to audit_log for create/update/delete/import/submit/approve/reopen/export.
+- Use parameterised queries only (no string-concatenated SQL).
+
+API endpoints to stub (RESTful):
+auth: POST /auth/login, /auth/refresh, /auth/logout, /auth/forgot-password, /auth/activate
+users: CRUD + POST /users/:id/resend-invite, PATCH /users/:id/status, PUT /users/:id/roles, PUT /users/:id/scopes
+masters: /colleges, /programme-levels, /courses, /semesters, /divisions, /subjects, /exam-types (CRUD)
+academic-years: GET, POST (current only), PATCH /:id/activate; /offerings CRUD
+allocations: CRUD /faculty-assignments
+students: CRUD, POST /students/import/validate, POST /students/import/confirm, POST /students/promote
+exams: /exams CRUD, /assessment-configs CRUD
+marks: GET /marks?offeringId&examId, PUT /marks (draft save), POST /marks/import/validate, POST /marks/import/confirm, POST /marks/submit
+review: GET /submissions, POST /submissions/:id/approve, /return, /reopen
+results: GET /results/{subject|exam|semester|division|course|student|faculty|top|backlog|ia-vs-sem|yoy}
+export: POST /export/{pdf|excel}
+audit: GET /audit-logs
+
+# 11. MYSQL DATABASE DESIGN
+Create database/schema.sql (MySQL 8, InnoDB, utf8mb4) with ALL tables below, snake_case names, BIGINT UNSIGNED AUTO_INCREMENT primary keys, created_at/updated_at timestamps, foreign keys with sensible ON DELETE rules, and indexes on every FK and filter column. Add database/seed.sql consistent with the frontend mock data and 5 system roles plus the permission catalogue.
+
+Tables and key constraints:
+- colleges (college_code UQ, name, address, city, state, postal_code, email, phone, affiliation_name, is_active)
+- programme_levels (level_code UQ: UG/PG, level_name)
+- courses (programme_level_id FK, course_code, course_name, duration_semesters, is_active; UQ college_id+course_code)
+- academic_years (college_id FK, year_label, start_date, end_date, status, is_current, created_by; enforce ONE current year per college using a generated column + unique index, e.g. current_flag = IF(is_current, college_id, NULL) UNIQUE)
+- semesters (course_id FK, semester_number, semester_name; UQ course_id+semester_number)
+- divisions (course_id FK, semester_id FK, division_code, division_name)
+- subjects (course_id FK, subject_code, subject_name, subject_category ENUM core/elective/special, is_special_subject, credits)
+- academic_offerings (academic_year_id, course_id, semester_id, division_id, subject_id FKs, section_label, status; UQ on year+course+semester+division+subject)
+- faculty_profiles (user_id FK UQ, employee_code, full_name, email, phone, designation, department, is_active)
+- faculty_offering_assignments (faculty_id, offering_id FKs, responsibility_type ENUM FACULTY/SUBJECT_INCHARGE, valid_from, valid_to, is_primary, is_active)
+- users (college_id nullable, username UQ, email UQ, password_hash, account_status ENUM invited/active/inactive/locked, must_change_password, last_login_at, created_by)
+- roles (role_code UQ, role_name, is_system_role), user_roles (user_id, role_id, college_id, assigned_by, valid_from, valid_to, is_active), permissions (permission_code UQ, module_code, action_code), role_permissions (role_id, permission_id, is_allowed)
+- user_data_scopes (user_id, scope_type ENUM course/year/semester/division/subject/offering, scope_record_id, access_level, granted_by, valid_from, valid_to, is_active)
+- onboarding_tokens (user_id, token_hash, purpose, expires_at, used_at), notification_logs (user_id, notification_type, destination, subject, delivery_status, provider_reference, sent_at, failure_reason)
+- students (college_id, admission_number UQ per college, university_register_number, full_name, date_of_birth NULL, gender NULL, email NULL, phone NULL, admission_date, status)
+- student_enrolments (student_id, academic_year_id, course_id, semester_id, division_id, roll_number, enrolment_status, admission_type, promoted_from_enrolment_id NULL; UQ student_id+academic_year_id+semester_id)
+- exam_types (college_id, exam_type_code, exam_type_name, category, default_sequence, is_active)
+- exam_instances (academic_year_id, course_id, semester_id, exam_type_id, exam_name, exam_sequence, start_date, end_date, status, created_by)
+- grade_schemes and grade_bands (optional, non-overlapping bands; CGPA/SGPA disabled until college supplies rules)
+- assessment_configs (offering_id, exam_id, max_marks > 0, passing_marks BETWEEN 0 AND max_marks via CHECK, weightage, grade_scheme_id NULL, allow_decimal, absent_handling, is_active; UQ offering_id+exam_id)
+- marks_entries (enrolment_id, assessment_config_id, marks_obtained DECIMAL(6,2) NULL, attendance_status ENUM present/absent/withheld/exempt/not_applicable, result_status, entered_by, updated_by, submission_id NULL, version_no; UQ enrolment_id+assessment_config_id). marks_obtained stays NULL when missing. NEVER default it to 0.
+- marks_entry_history (marks_id, version_no, old/new marks, changed_by, reason, changed_at) for corrections
+- marks_submissions (offering_id, exam_id, submitted_by, submitted_at, status ENUM draft/submitted/approved/returned/reopened, reviewed_by, reviewed_at, reviewer_comments, approved_at, reopen_reason)
+- import_batches (import_type, file_name, uploaded_by, total_rows, valid_rows, rejected_rows, processing_status, error_report_ref), import_row_errors (import_batch_id, row_number, field_name, rejected_value, error_code, error_message)
+- audit_logs (actor_user_id, action_code, entity_name, entity_record_id, old_value_snapshot JSON, new_value_snapshot JSON, action_timestamp, source, remarks). Append-only; revoke UPDATE/DELETE in the README notes.
+
+Also provide in schema.sql: reporting VIEWS (v_subject_result_summary, v_exam_result_summary, v_division_result_summary) computing appeared, passed, failed, pass_pct (NULL if appeared = 0), avg, max and min while excluding withheld/exempt from "appeared", per the definitions in Section 12.
+
+# 12. BUSINESS RULES TO ENFORCE IN THE FRONTEND (and mirror in the API stubs)
+1. Only the CURRENT academic year can be created. Future years are blocked. Past years are read-only (disable all create/edit/import/submit controls and show a banner).
+2. One current academic year at a time.
+3. Admission number is unique per college. Student identity persists across semesters. Promotion creates a new enrolment and never overwrites the old one.
+4. Marks must be within 0 and max marks. Missing marks are NOT zero. Absent, Withheld, Exempt and N/A use attendance_status.
+5. Marks status flow: Draft → Submitted → Approved, or Submitted → Returned → (edit) → Submitted; Approved → Reopened (needs reason + audit). Submitted/Approved marks are locked for ordinary faculty.
+6. Definitions: Appeared = valid attempt (excludes exempt/withheld); Passed = appeared and meets pass rule; Failed = appeared and not passed; Pass % = Passed ÷ Appeared × 100 (N/A if Appeared = 0); Average/Highest/Lowest computed on eligible appeared students only.
+7. Do NOT implement SGPA/CGPA, grace marks or rounding rules. Show a disabled "Requires college grading rules" note where it would appear.
+8. Cascading filters: programme → course → semester → division → subject. Changing a parent resets its children.
+9. Confirmation dialogs for deactivation, approval, reopening, bulk import and promotion.
+10. Each major task needs loading, empty, error and success states.
+
+# 13. QUALITY BAR
+- TypeScript strict mode, no `any`. ESLint + Prettier configured. No console errors or warnings.
+- All forms validated with Zod and show inline errors in plain English.
+- Accessible: semantic HTML, aria labels on icon buttons, keyboard-navigable tables/modals, colour contrast AA.
+- Charts: titles, axis labels, tooltips, legends with colour dots, and a data-table fallback. Never rely on colour alone for pass/fail.
+- Consistent spacing, no overflow bugs, no text clipping at 1280, 1024, 768 and 390 px widths.
+- Every button, link and menu item must work (navigate or open a modal). No dead UI.
+- Print stylesheet hides nav/rail/filters and prints the report cleanly with the college name and the filters used.
+- README documents: how to run the frontend in mock mode, how to start MySQL via docker-compose, how to import schema.sql and seed.sql, and how to switch VITE_USE_MOCK to false.
+
+# 14. BUILD ORDER (work phase by phase; finish each fully before the next)
+Phase 1: Project setup, design tokens, Helvetica typography, UI component library, AppShell (rail + nav + header), router, auth store with Role Switcher, permission system.
+Phase 2: Mock data + service layer (mock/real switch), Login/Activation, Role-aware Dashboard.
+Phase 3: Masters, Users/Faculty, Academic Year, Allocations.
+Phase 4: Students (with Excel import wizard), Exams, Marks Entry (with Excel import), Review Queue.
+Phase 5: Result Dashboard (all tabs), Reports, Export/Print, Audit Log.
+Phase 6: /server scaffold, /database schema + seed + views, docker-compose, README, final consistency check against this prompt.
+
+# 15. FINAL CHECKLIST (verify before finishing)
+- Theme matches the reference image (orange rail, white nav panel, cream background, white rounded cards).
+- Helvetica is the only font; only weights 400/700/800 are used.
+- All 14 screens exist and are reachable by the right roles only.
+- UI never reads mock data directly; everything goes through /services.
+- MySQL schema covers every table in Section 11, with constraints and views.
+- No missing-marks-as-zero anywhere. Past years are read-only. Only the current year can be created.
+- App compiles and runs with `npm install && npm run dev` in /client with no setup other than .env.
+
+Start with Phase 1. After each phase, summarise what was built and ask me to say "continue" before starting the next phase.

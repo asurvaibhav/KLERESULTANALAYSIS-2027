@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-50: #FFF7EA;
+  --color-primary-100: #FEEBD0;
+  --color-primary-500: #F59A33;
+  --color-primary-600: #E8851C;
+  --color-primary-700: #C96E10;
+
+  --color-cream-100: #FFF3D6;
+  --color-cream-200: #FBE3A6;
+  --color-cream-300: #F8D678;
+
+  --color-ink-300: #B5B5B5;
+  --color-ink-500: #6B6B6B;
+  --color-ink-700: #3D3D3D;
+  --color-ink-900: #1A1A1A;
+
+  --color-surface: #FFFFFF;
+  --color-canvas: #F4F4F5;
+  --color-border: #ECECEC;
+
+  --color-success: #2E9E5B;
+  --color-warning: #F2A100;
+  --color-danger: #D64545;
+  --color-info: #3B82C4;
+
+  --font-sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+  --font-display: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+
+  --radius-card: 18px;
+  --radius-btn: 12px;
+  --radius-input: 12px;
+  --radius-modal: 20px;
+
+  --shadow-card: 0 4px 20px rgba(30, 20, 0, 0.06);
+  --shadow-card-hover: 0 8px 28px rgba(30, 20, 0, 0.10);
+}
+
+:root {
+  --color-primary-50: #FFF7EA;
+  --color-primary-100: #FEEBD0;
+  --color-primary-500: #F59A33;
+  --color-primary-600: #E8851C;
+  --color-primary-700: #C96E10;
+  --color-cream-100: #FFF3D6;
+  --color-cream-200: #FBE3A6;
+  --color-cream-300: #F8D678;
+  --color-ink-900: #1A1A1A;
+  --color-ink-700: #3D3D3D;
+  --color-ink-500: #6B6B6B;
+  --color-ink-300: #B5B5B5;
+  --color-border: #ECECEC;
+  --color-surface: #FFFFFF;
+  --color-canvas: #F4F4F5;
+  --color-success: #2E9E5B;
+  --color-warning: #F2A100;
+  --color-danger: #D64545;
+  --color-info: #3B82C4;
+  --font-helvetica: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  html,
+  body,
+  input,
+  select,
+  textarea,
+  button,
+  table,
+  th,
+  td {
+    font-family: var(--font-helvetica);
+  }
+
+  body {
+    color: #1A1A1A;
+    font-size: 14px;
+    line-height: 22px;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #F59A33;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cream-backdrop {
+  background: linear-gradient(135deg, #FFF3D6 0%, #FBE3A6 52%, #F8D678 100%);
+}
+
+.auth-form-brand-mobile,
+.auth-form-brand-desktop {
+  display: block;
+}
+
+.auth-form-brand-desktop {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .auth-form-brand-mobile {
+    display: none;
+  }
+
+  .auth-form-brand-desktop {
+    display: block;
+  }
+}
+
+@keyframes input-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-input-shake {
+  animation: input-shake 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.animate-toast-progress {
+  transform-origin: left;
+  animation: toast-progress 4.5s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-input-shake,
+  .animate-toast-progress {
+    animation: none !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A1A1AA;
+}
+
+/* Notification popover frosted-glass surface (only place in app using glass + gradient) */
+.notification-glass-panel {
+  background: #FFFFFF;
+  border: 1px solid #ECECEC;
+  box-shadow: 0 24px 60px rgba(120, 70, 0, 0.18), 0 4px 12px rgba(120, 70, 0, 0.08);
+}
+
+@supports (backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px)) {
+  .notification-glass-panel {
+    background: linear-gradient(
+      160deg,
+      rgba(255, 247, 234, 0.92) 0%,
+      rgba(255, 255, 255, 0.94) 45%,
+      rgba(254, 235, 208, 0.90) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.1);
+    backdrop-filter: blur(20px) saturate(1.1);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Subtle scrollbar hidden until hover + soft edge fade + scroll padding */
+.notification-scroll-area {
+  scroll-padding-top: 12px;
+  scroll-padding-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}
+
+.notification-scroll-area:hover,
+.notification-scroll-area:focus-within {
+  scrollbar-color: rgba(201, 110, 16, 0.25) transparent;
+}
+
+.notification-scroll-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.notification-scroll-area::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.notification-scroll-area:hover::-webkit-scrollbar-thumb,
+.notification-scroll-area:focus-within::-webkit-scrollbar-thumb {
+  background: rgba(201, 110, 16, 0.25);
+}
+
+.notification-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 110, 16, 0.42);
+}
+

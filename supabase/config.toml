@@ -1,0 +1,67 @@
+# Supabase Project Configuration for Edge Functions
+# Legacy gateway JWT verification is disabled on all functions because
+# publishable/secret keys (sb_publishable_* / sb_secret_*) replace legacy JWT keys;
+# every function validates caller tokens internally via supabase.auth.getUser(token).
+
+[functions.public-config]
+verify_jwt = false
+
+[functions.bootstrap-super-admin]
+verify_jwt = false
+
+[functions.auth-login]
+verify_jwt = false
+
+[functions.auth-logout]
+verify_jwt = false
+
+[functions.auth-change-password]
+verify_jwt = false
+
+[functions.activate-request-otp]
+verify_jwt = false
+
+[functions.activate-verify-otp]
+verify_jwt = false
+
+[functions.activate-complete]
+verify_jwt = false
+
+[functions.forgot-password-request]
+verify_jwt = false
+
+[functions.forgot-password-verify]
+verify_jwt = false
+
+[functions.forgot-password-reset]
+verify_jwt = false
+
+[functions.admin-create-user]
+verify_jwt = false
+
+[functions.admin-user-action]
+verify_jwt = false
+
+[functions.communications-status]
+verify_jwt = false
+
+[functions.send-test-message]
+verify_jwt = false
+
+[functions.retry-delivery]
+verify_jwt = false
+
+[functions.process-outbox]
+verify_jwt = false
+
+[functions.activation-expiry]
+verify_jwt = false
+
+[functions.maintenance]
+verify_jwt = false
+
+[functions.marks-import-validate]
+verify_jwt = false
+
+[functions.marks-import-commit]
+verify_jwt = false

@@ -1,0 +1,77 @@
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: kle_result_mysql
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_root_password}
+      MYSQL_DATABASE: ${DB_NAME:-college_result_analysis}
+      MYSQL_USER: ${DB_USER:-kle_api_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_api_password}
+    ports:
+      - '3306:3306'
+    volumes:
+      - kle_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: kle_result_mailpit
+    restart: unless-stopped
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: kle_result_api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:3000}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-kle_api_user}
+      DB_PASSWORD: ${DB_PASSWORD:-change_api_password}
+      DB_NAME: ${DB_NAME:-college_result_analysis}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-replace_with_32_char_secret_in_env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-replace_with_32_char_refresh_secret}
+      OTP_HMAC_SECRET: ${OTP_HMAC_SECRET:-replace_with_32_char_otp_hmac_secret}
+      ALLOW_PUBLIC_SIGNUP: ${ALLOW_PUBLIC_SIGNUP:-false}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-KLE College Result System <noreply@klebelagavi.edu.in>}
+      SMS_PROVIDER: ${SMS_PROVIDER:-console}
+      SMS_SENDER_ID: ${SMS_SENDER_ID:-KLERES}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/app/uploads/profiles}
+      MAX_AVATAR_BYTES: ${MAX_AVATAR_BYTES:-2097152}
+      MAX_BANNER_BYTES: ${MAX_BANNER_BYTES:-5242880}
+    volumes:
+      - kle_uploads:/app/uploads/profiles
+    ports:
+      - '4000:4000'
+
+volumes:
+  kle_mysql_data:
+  kle_uploads:

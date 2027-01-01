@@ -1,0 +1,28 @@
+# Environment files (never commit real secrets)
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+**/.env.local
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+
+# Logs and OS files
+*.log
+.DS_Store
+
+# Private local mark sheets (keep README only)
+samples/private/*
+!samples/private/README.md
+
+# Local uploads and legacy backups
+uploads/
+server/uploads/
+backups/
+*.bak
+*.backup
