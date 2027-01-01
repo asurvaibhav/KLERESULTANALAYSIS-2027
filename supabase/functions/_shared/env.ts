@@ -100,10 +100,17 @@ export function loadConfig(getEnv: EnvGetter = defaultGetEnv): EdgeConfig {
   const emailDriver = parseEmailDriver(getEnv('EMAIL_DRIVER'));
   const smsDriver = parseSmsDriver(getEnv('SMS_DRIVER'));
 
-  const allowedOrigins = (getEnv('ALLOWED_ORIGINS') ?? '')
+  const DEFAULT_ALLOWED_ORIGINS = [
+    'https://kleres2027.vercel.app',
+    'https://kleresultanalysis-2027.vercel.app',
+  ];
+  const envAllowedOrigins = (getEnv('ALLOWED_ORIGINS') ?? '')
     .split(',')
     .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
+  const allowedOrigins = Array.from(
+    new Set([...DEFAULT_ALLOWED_ORIGINS, ...envAllowedOrigins])
+  );
 
   const appPublicUrl = (getEnv('APP_PUBLIC_URL') ?? 'http://localhost:3000')
     .trim()
